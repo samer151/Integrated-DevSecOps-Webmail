@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Secure Webmail - Inbox</title>
+    <style>
+        body { font-family:Arial; background:#f1f5f9; margin:0; }
+        header { background:#172554; color:white; padding:20px; }
+        main { max-width:850px; margin:35px auto; padding:20px; }
+        .email { background:white; padding:20px; margin:12px 0;
+                 border-radius:9px; }
+        a { color:#2563eb; text-decoration:none; }
+    </style>
+</head>
+<body>
+<header>
+    <h2>Secure Webmail</h2>
+    <span>Welcome, {{ username }}</span>
+    <a href="/logout" style="color:white;float:right">Logout</a>
+</header>
+<main>
+    <h2>Inbox ({{ emails|length }})</h2>
+    {% for email in emails %}
+    <div class="email">
+        <strong>{{ email.sender }}</strong>
+        <h3>{{ email.subject }}</h3>
+        <a href="/message/{{ email.id }}">Open message</a>
+    </div>
+    {% endfor %}
+</main>
+</body>
+</html>

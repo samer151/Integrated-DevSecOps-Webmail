@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ email.subject }}</title>
+    <style>
+        body { font-family:Arial; background:#f1f5f9; padding:35px; }
+        article { background:white; padding:30px; border-radius:12px;
+                  max-width:700px; margin:auto; }
+    </style>
+</head>
+<body>
+<article>
+    <a href="/inbox">← Back to inbox</a>
+    <h2>{{ email.subject }}</h2>
+    <p>From: {{ email.sender }}</p>
+    <hr>
+    <p>{{ email.body }}</p>
+</article>
+</body>
+</html>
