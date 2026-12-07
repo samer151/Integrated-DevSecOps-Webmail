@@ -1,7 +1,7 @@
 import os
 import hmac
 import time
-
+from flask_wtf.csrf import CSRFProtect
 from flask import (
     Flask, render_template, request,
     redirect, url_for, session, abort
@@ -14,6 +14,15 @@ from prometheus_client import (
 app = Flask(__name__)
 
 app.secret_key = os.environ.get("SECRET_KEY", "development-only-key")
+# CSRF protection
+csrf = CSRFProtect(app)
+
+# Session security
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=False
+)
 APP_PASSWORD = os.environ.get("APP_PASSWORD", "LabOnly-ChangeMe")
 
 REQUEST_COUNT = Counter(
@@ -70,6 +79,25 @@ def record_metrics(response):
 
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
+
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; "
+        "script-src 'self'; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'"
+    )
+
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Embedder-Policy"] = "require-corp"
+
+    response.headers["Permissions-Policy"] = (
+        "camera=(), microphone=(), geolocation=()"
+    )
 
     return response
 

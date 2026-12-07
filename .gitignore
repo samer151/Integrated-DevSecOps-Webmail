@@ -6,3 +6,7 @@ venv/
 .pytest_cache/
 reports/
 *.log
+
+# Local backup files
+*.bak
+*.backup

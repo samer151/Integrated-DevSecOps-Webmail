@@ -1,4 +1,18 @@
+import re
 from app.app import app
+
+
+def get_csrf_token(client):
+    response = client.get("/")
+    assert response.status_code == 200
+
+    match = re.search(
+        r'name="csrf_token"\s+value="([^"]+)"',
+        response.get_data(as_text=True)
+    )
+
+    assert match is not None
+    return match.group(1)
 
 
 def test_health_endpoint():
@@ -18,6 +32,23 @@ def test_inbox_requires_authentication():
 
 def test_login_success():
     client = app.test_client()
+    csrf_token = get_csrf_token(client)
+
+    response = client.post(
+        "/",
+        data={
+            "username": "analyst",
+            "password": "LabOnly-ChangeMe",
+            "csrf_token": csrf_token
+        }
+    )
+
+    assert response.status_code == 302
+    assert response.location.endswith("/inbox")
+
+
+def test_login_rejects_missing_csrf_token():
+    client = app.test_client()
 
     response = client.post(
         "/",
@@ -27,5 +58,4 @@ def test_login_success():
         }
     )
 
-    assert response.status_code == 302
-    assert response.location.endswith("/inbox")
+    assert response.status_code == 400

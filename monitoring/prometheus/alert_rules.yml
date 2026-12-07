@@ -1,0 +1,20 @@
+groups:
+  - name: application-alerts
+    rules:
+      - alert: WebmailDown
+        expr: up{job="webmail"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Webmail application is down"
+          description: "Prometheus cannot reach the Webmail application."
+
+      - alert: HighCPUUsage
+        expr: (rate(container_cpu_usage_seconds_total{job="cadvisor",id="/"}[5m]) * 100) > 160
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High host CPU usage"
+          description: "Host CPU usage has exceeded 80% of the 2-CPU capacity for 5 minutes."
