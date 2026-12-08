@@ -1,0 +1,87 @@
+/* Login page */
+.login-page {
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+    display: grid;
+    place-items: center;
+    min-height: 90vh;
+}
+
+.login-card {
+    background: #1e293b;
+    padding: 35px;
+    border-radius: 14px;
+    width: 310px;
+}
+
+.login-card input,
+.login-card button {
+    width: 100%;
+    padding: 12px;
+    margin: 9px 0;
+    box-sizing: border-box;
+    border-radius: 6px;
+}
+
+.login-card button {
+    background: #2563eb;
+    color: white;
+    border: 0;
+    cursor: pointer;
+}
+
+.error {
+    color: #f87171;
+}
+
+/* Inbox page */
+.inbox-page {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+}
+
+.inbox-header {
+    background: #172554;
+    color: white;
+    padding: 20px;
+}
+
+.inbox-main {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.email {
+    background: white;
+    padding: 20px;
+    margin: 12px 0;
+    border-radius: 9px;
+}
+
+.inbox-page a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.inbox-header .logout-link {
+    color: white;
+    float: right;
+}
+
+/* Message page */
+.message-page {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    padding: 35px;
+}
+
+.message-page article {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    max-width: 700px;
+    margin: auto;
+}

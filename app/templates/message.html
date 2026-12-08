@@ -3,13 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <title>{{ email.subject }}</title>
-    <style>
-        body { font-family:Arial; background:#f1f5f9; padding:35px; }
-        article { background:white; padding:30px; border-radius:12px;
-                  max-width:700px; margin:auto; }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body class="message-page">
 <article>
     <a href="/inbox">← Back to inbox</a>
     <h2>{{ email.subject }}</h2>

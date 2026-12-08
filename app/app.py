@@ -82,7 +82,7 @@ def record_metrics(response):
 
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
-        "style-src 'self' 'unsafe-inline'; "
+        "style-src 'self'; "
         "img-src 'self' data:; "
         "script-src 'self'; "
         "object-src 'none'; "
