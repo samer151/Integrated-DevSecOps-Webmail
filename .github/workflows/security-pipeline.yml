@@ -46,15 +46,29 @@ jobs:
             detect --source=/repo --no-git --redact --exit-code=1
 
       - name: SCA - Trivy filesystem scan
-        uses: aquasecurity/trivy-action@v0.36.0
+        run: |
+          mkdir -p reports
+          docker run --rm \
+            -v "$PWD:/work" \
+            aquasec/trivy:0.69.3 \
+            fs --scanners vuln,misconfig \
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL \
+            --ignore-unfixed \
+            --format json \
+            --output /work/reports/trivy-results.json \
+            /work
+
+      - name: Risk-based security gate
+        run: python scripts/risk_gate.py
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln,misconfig
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-          format: table
+          name: trivy-security-report
+          path: reports/trivy-results.json
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Build Docker image
         run: docker build -t integrated-webmail:ci ./app
