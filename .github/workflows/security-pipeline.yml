@@ -58,3 +58,52 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t integrated-webmail:ci ./app
+
+      - name: Start Webmail for DAST
+        run: |
+          docker run -d \
+            --name webmail-dast \
+            -p 127.0.0.1:8080:5000 \
+            -e SECRET_KEY="CI-only-test-secret-not-for-production" \
+            -e APP_PASSWORD="CI-only-test-password" \
+            integrated-webmail:ci
+
+      - name: Wait for Webmail readiness
+        run: |
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/health; then
+              echo "Webmail is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Webmail did not become ready."
+          docker logs webmail-dast
+          exit 1
+
+      - name: DAST - OWASP ZAP Baseline
+        run: |
+          mkdir -p reports
+          chmod 777 reports
+
+          docker run --rm \
+            --network host \
+            -v "$PWD/reports:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+            -t http://127.0.0.1:8080 \
+            -r zap-report.html \
+            -I
+
+      - name: Upload ZAP report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-dast-report
+          path: reports/zap-report.html
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop DAST container
+        if: always()
+        run: docker rm -f webmail-dast || true
